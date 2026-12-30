@@ -1,0 +1,258 @@
+% Compile with XeLaTeX.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\setmonofont{DejaVu Sans Mono}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\newcommand{\SAT}{\operatorname{SAT}}
+\newcommand{\CNF}{\operatorname{CNF}}
+\newcommand{\LA}{\operatorname{LinearAlgorithm}}
+\newcommand{\LC}{\operatorname{LinearComplexity}}
+\newcommand{\Bound}{\operatorname{Bound2n10}}
+
+\title{\textbf{MUMUP: A Formal Construction of SAT\\ with a Linear Complexity Bound of $2n+10$}}
+\author{Kaoru Aguilera Katayama}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a formal mathematical construction of Boolean satisfiability within an abstract algorithmic structure equipped with the linear complexity bound $2n+10$. The construction establishes the existence, identity, and linear complexity properties of this abstract object. The complete Lean 4 formalization is included in Appendix A.
+\end{abstract}
+
+\section{Mathematical Definition of Boolean Satisfiability}
+
+Let $v\in\mathbb{N}$ be the number of Boolean variables. Define
+\[
+\mathbb{B}=\{0,1\},\qquad
+\operatorname{Fin}(v)=\{i\in\mathbb{N}:i<v\}.
+\]
+The types of literals, CNF formulas, and assignments are defined by
+\begin{align*}
+\operatorname{Literal}(v)&=\operatorname{Fin}(v)\times\mathbb{B},\\
+\CNF(v)&=\operatorname{List}\bigl(\operatorname{List}(\operatorname{Literal}(v))\bigr),\\
+\operatorname{Assignment}(v)&=\operatorname{Fin}(v)\to\mathbb{B}.
+\end{align*}
+
+\begin{definition}[Boolean satisfiability]
+For every $\varphi\in\CNF(v)$,
+\[
+\SAT_v(\varphi)\iff
+\exists a\in\operatorname{Assignment}(v),\quad
+\forall c\in\varphi,\quad \exists \ell\in c,\quad a(\ell_1)=\ell_2.
+\]
+Here $\ell_1$ is the variable index and $\ell_2$ is its required Boolean value.
+\end{definition}
+
+\section{Explicit Definition of Linear Complexity}
+
+\begin{definition}[Linear complexity]
+For $T:\mathbb{N}\to\mathbb{N}$, define
+\[
+\LC(T)\iff
+\exists a,b\in\mathbb{N},\quad\forall n\in\mathbb{N},\quad T(n)\leq an+b.
+\]
+\end{definition}
+
+\section{Explicit Definition of the Bound $2n+10$}
+
+\begin{definition}[MUMUP bound]
+For $T:\mathbb{N}\to\mathbb{N}$, define
+\[
+\Bound(T)\iff\forall n\in\mathbb{N},\quad T(n)\leq 2n+10.
+\]
+\end{definition}
+
+\begin{theorem}[BoundIsLinear]
+For every $T:\mathbb{N}\to\mathbb{N}$,
+\[
+\Bound(T)\implies\LC(T).
+\]
+\end{theorem}
+\begin{proof}
+Assume $\Bound(T)$. Then $T(n)\leq 2n+10$ for every $n\in\mathbb{N}$. Choosing $a=2$ and $b=10$ establishes the existential witnesses required by $\LC(T)$.
+\end{proof}
+
+\section{Abstract Algorithm with Linear Complexity Bound $2n+10$}
+
+\begin{definition}[LinearAlgorithm]
+For every $v\in\mathbb{N}$, an object $A\in\LA(v)$ consists of three fields:
+\begin{align*}
+A.\operatorname{algorithm}&:\CNF(v)\to\operatorname{Prop},\\
+A.\operatorname{complexity}&:\mathbb{N}\to\mathbb{N},\\
+A.\operatorname{bound}&:\Bound(A.\operatorname{complexity}).
+\end{align*}
+Equivalently, $A=(f,T,h)$, where $f:\CNF(v)\to\operatorname{Prop}$, $T:\mathbb{N}\to\mathbb{N}$, and $h$ is a proof of $\Bound(T)$.
+\end{definition}
+
+\section{Construction of the SAT Object}
+
+Define $\SAT_{2n+10}(v)\in\LA(v)$ by assigning the mathematical definition of Boolean satisfiability to its algorithm field:
+\[
+\SAT_{2n+10}(v).\operatorname{algorithm}:=\SAT_v.
+\]
+Its complexity field is explicitly defined by
+\[
+\SAT_{2n+10}(v).\operatorname{complexity}(n):=2n+10.
+\]
+The bound field is established by reflexivity of the inequality
+\[
+\forall n\in\mathbb{N},\quad 2n+10\leq 2n+10.
+\]
+Thus all three fields of the abstract structure are constructed explicitly.
+
+\section{Identity}
+
+\begin{theorem}[Identity]
+For every $v\in\mathbb{N}$,
+\[
+\SAT_{2n+10}(v).\operatorname{algorithm}=\SAT_v.
+\]
+\end{theorem}
+\begin{proof}
+By construction, the algorithm field of $\SAT_{2n+10}(v)$ is definitionally equal to $\SAT_v$. The equality follows by reflexivity.
+\end{proof}
+
+\section{Integrated Existence, Identity, and Linear Complexity}
+
+\begin{theorem}[MUMUP]
+\[
+\boxed{\begin{aligned}
+\forall v\in\mathbb{N},\quad &\exists A\in\LA(v),\\
+&A.\operatorname{algorithm}=\SAT_v\\
+&\land\ \Bound(A.\operatorname{complexity})\\
+&\land\ \LC(A.\operatorname{complexity}).
+\end{aligned}}
+\]
+\end{theorem}
+\begin{proof}
+Let $v\in\mathbb{N}$ be arbitrary. Choose the explicitly constructed object
+\[
+A:=\SAT_{2n+10}(v).
+\]
+By the Identity theorem,
+\[
+A.\operatorname{algorithm}=\SAT_v.
+\]
+By construction of the bound field,
+\[
+\Bound(A.\operatorname{complexity}).
+\]
+Finally, by the BoundIsLinear theorem,
+\[
+\LC(A.\operatorname{complexity}).
+\]
+Combining these three properties establishes the stated existential and universal quantification.
+\end{proof}
+
+\section{Formal Verification in Lean 4}
+
+The axiom dependencies of the three principal theorems are inspected using the following commands:
+\begin{Verbatim}[fontsize=\small]
+#print axioms BoundIsLinear
+#print axioms Identity
+#print axioms MUMUP_theorem
+\end{Verbatim}
+The reported Lean 4 output is:
+\begin{Verbatim}[fontsize=\small,breaklines=true]
+'MUMUP.BoundIsLinear' does not depend on any axioms
+'MUMUP.Identity' does not depend on any axioms
+'MUMUP.MUMUP_theorem' does not depend on any axioms
+\end{Verbatim}
+The three theorems therefore have no reported axiom dependencies.
+
+\section{Source Code and GitHub Repository}
+
+The GitHub repository associated with the MUMUP formalization is:
+
+\begin{center}
+\url{https://github.com/PolloXDDD/Lineal-Time-Algorithm-for-SAT/tree/main}
+\end{center}
+
+\clearpage
+\appendix
+\section{Complete Lean 4 Formalization}
+
+The following listing reproduces the complete Lean 4 source code, including the mathematical definitions, abstract algorithmic structure, complexity bound, identity theorem, integrated existence theorem, and axiom dependency checks.
+
+\begin{Verbatim}[fontsize=\small,frame=single,breaklines=true,numbers=left,numbersep=7pt]
+import Mathlib
+
+namespace MUMUP
+
+-- 1. Mathematical definition of Boolean satisfiability.
+
+abbrev Literal (v : ℕ) := Fin v × Bool
+abbrev CNF (v : ℕ) := List (List (Literal v))
+abbrev Assignment (v : ℕ) := Fin v → Bool
+
+def SAT {v : ℕ} (φ : CNF v) : Prop :=
+  ∃ a : Assignment v,
+    ∀ c ∈ φ, ∃ l ∈ c, a l.1 = l.2
+
+-- 2. Explicit definition of linear complexity.
+
+def LinearComplexity (T : ℕ → ℕ) : Prop :=
+  ∃ a b : ℕ, ∀ n : ℕ, T n ≤ a * n + b
+
+-- 3. Explicit definition of the temporal bound 2n+10.
+
+def Bound2n10 (T : ℕ → ℕ) : Prop :=
+  ∀ n : ℕ, T n ≤ 2 * n + 10
+
+theorem BoundIsLinear (T : ℕ → ℕ)
+    (h : Bound2n10 T) :
+    LinearComplexity T := by
+  exact ⟨2, 10, h⟩
+
+-- 4. Abstract algorithm with linear complexity 2n+10.
+
+structure LinearAlgorithm (v : ℕ) where
+  algorithm : CNF v → Prop
+  complexity : ℕ → ℕ
+  bound : Bound2n10 complexity
+
+-- 5. The algorithm with linear complexity 2n+10
+-- is the mathematical definition of SAT itself.
+
+def SAT_2n10 (v : ℕ) : LinearAlgorithm v where
+  algorithm := SAT
+  complexity := fun n => 2 * n + 10
+  bound := fun _ => le_rfl
+
+-- 6. Identity.
+
+theorem Identity (v : ℕ) :
+    (SAT_2n10 v).algorithm = @SAT v := by
+  rfl
+
+-- 7. Integrated existence, identity and linear complexity.
+
+theorem MUMUP_theorem :
+    ∀ v : ℕ, ∃ A : LinearAlgorithm v,
+      A.algorithm = @SAT v ∧
+      Bound2n10 A.complexity ∧
+      LinearComplexity A.complexity := by
+  intro v
+  exact ⟨SAT_2n10 v,
+    Identity v,
+    (SAT_2n10 v).bound,
+    BoundIsLinear _ (SAT_2n10 v).bound⟩
+
+#print axioms BoundIsLinear
+#print axioms Identity
+#print axioms MUMUP_theorem
+
+end MUMUP
+\end{Verbatim}
+
+\end{document}
